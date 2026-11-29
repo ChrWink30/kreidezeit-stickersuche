@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kreidezeit – Stickersuche</title>
+
+<style>
+:root {
+  --green: #70c83b;
+  --blue: #20b8d1;
+  --dark: #252525;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  color: var(--white);
+  background:
+    radial-gradient(circle at 10% 10%, #383838 0, transparent 35%),
+    radial-gradient(circle at 90% 80%, #343434 0, transparent 35%),
+    var(--dark);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px 14px;
+}
+
+.container {
+  width: 100%;
+  max-width: 760px;
+  text-align: center;
+}
+
+.logo {
+  display: inline-block;
+  padding: 10px 22px;
+  color: var(--dark);
+  background: var(--green);
+  border: 4px solid white;
+  border-radius: 8px;
+  transform: rotate(-2deg);
+  box-shadow: 5px 6px 0 var(--blue);
+  font-size: clamp(25px, 6vw, 43px);
+  font-weight: 1000;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: var(--blue);
+  font-size: clamp(24px, 5vw, 35px);
+  font-weight: 1000;
+  margin: 25px 0 8px;
+  text-shadow: 3px 3px 0 #111;
+}
+
+.intro {
+  color: #eeeeee;
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+
+.card {
+  background: #343434;
+  border: 2px solid #555;
+  border-radius: 22px;
+  padding: clamp(18px, 5vw, 35px);
+  box-shadow: 0 12px 35px #0006;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 23px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(5px, 2vw, 13px);
+  margin: 25px 0 12px;
+}
+
+.field {
+  min-width: 0;
+}
+
+.code-input {
+  width: 100%;
+  min-width: 0;
+  height: clamp(54px, 12vw, 72px);
+  border: 3px solid var(--blue);
+  border-radius: 12px;
+  background: white;
+  color: #222;
+  font-size: clamp(19px, 4.5vw, 27px);
+  font-weight: 900;
+  letter-spacing: 0.10em;
+  text-align: center;
+  outline: none;
+  padding: 4px 1px 4px 5px;
+  transition: 0.2s;
+}
+
+.code-input::placeholder {
+  color: #888;
+  opacity: 1;
+  letter-spacing: 0.08em;
+}
+
+.code-input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px #70c83b55;
+  transform: translateY(-3px);
+}
+
+.place {
+  display: block;
+  margin-top: 11px;
+  font-size: clamp(10px, 2.3vw, 14px);
+  line-height: 1.35;
+  font-weight: bold;
+  color: white;
+  overflow-wrap: anywhere;
+}
+
+.place span {
+  display: block;
+  color: var(--green);
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.hint {
+  color: #bdeef5;
+  font-size: 14px;
+  margin: 25px 0;
+  line-height: 1.6;
+}
+
+button {
+  background: var(--green);
+  color: #202020;
+  border: 3px solid white;
+  border-radius: 12px;
+  padding: 14px 30px;
+  font-size: 18px;
+  font-weight: 1000;
+  cursor: pointer;
+  box-shadow: 4px 5px 0 var(--blue);
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: translateY(-3px) rotate(-1deg);
+  box-shadow: 6px 8px 0 var(--blue);
+}
+
+button:active {
+  transform: translateY(2px);
+  box-shadow: 1px 2px 0 var(--blue);
+}
+
+.message {
+  display: none;
+  margin-top: 25px;
+  padding: 16px;
+  border-radius: 12px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.error {
+  display: block;
+  color: #fff;
+  background: #a52d36;
+  border: 2px solid #ff7a83;
+}
+
+.success {
+  display: block;
+  color: #172313;
+  background: var(--green);
+  border: 3px solid white;
+  animation: pop 0.5s ease;
+}
+
+.solution {
+  display: block;
+  font-size: clamp(25px, 7vw, 38px);
+  margin-top: 12px;
+  color: #15200e;
+  letter-spacing: 2px;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  margin-top: 30px;
+  font-size: 12px;
+  color: #aaa;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.confetti {
+  position: fixed;
+  top: -15px;
+  width: 10px;
+  height: 15px;
+  z-index: 10;
+  pointer-events: none;
+  animation: fall 3.5s linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(900deg);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 390px) {
+  .fields {
+    gap: 4px;
+  }
+  .place {
+    font-size: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+  <div class="logo">KREIDEZEIT</div>
+
+  <div class="subtitle">STICKERSUCHE</div>
+
+  <p class="intro">
+    Finde die fünf versteckten Code-Teile!<br>
+    Setze sie in der richtigen Reihenfolge zusammen
+    und knacke das Rätsel.
+  </p>
+
+  <section class="card">
+
+    <h2>🔎 Gib deinen Code ein!</h2>
+
+    <div class="fields">
+
+      <div class="field">
+        <input class="code-input" id="code1"
+          type="text" maxlength="3" placeholder="___"
+          aria-label="Code Teil 1" autocomplete="off"
+          autocapitalize="off" spellcheck="false">
+        <label class="place">
+          <span>1.</span>A-Gebäude
+        </label>
+      </div>
+
+      <div class="field">
+        <input class="code-input" id="code2"
+          type="text" maxlength="3" placeholder="___"
+          aria-label="Code Teil 2" autocomplete="off"
+          autocapitalize="off" spellcheck="false">
+        <label class="place">
+          <span>2.</span>B-Gebäude
+        </label>
+      </div>
+
+      <div class="field">
+        <input class="code-input" id="code3"
+          type="text" maxlength="3" placeholder="___"
+          aria-label="Code Teil 3" autocomplete="off"
+          autocapitalize="off" spellcheck="false">
+        <label class="place">
+          <span>3.</span>C-Gebäude
+        </label>
+      </div>
+
+      <div class="field">
+        <input class="code-input" id="code4"
+          type="text" maxlength="3" placeholder="___"
+          aria-label="Code Teil 4" autocomplete="off"
+          autocapitalize="off" spellcheck="false">
+        <label class="place">
+          <span>4.</span>D-Gebäude
+        </label>
+      </div>
+
+      <div class="field">
+        <input class="code-input" id="code5"
+          type="text" maxlength="3" placeholder="___"
+          aria-label="Code Teil 5" autocomplete="off"
+          autocapitalize="off" spellcheck="false">
+        <label class="place">
+          <span>5.</span>Draußen
+        </label>
+      </div>
+
+    </div>
+
+    <p class="hint">
+      ⚠️ Achtung: Achte auf Groß- und Kleinschreibung!<br>
+      Jedes Feld enthält genau drei Zeichen.
+    </p>
+
+    <button onclick="checkCode()">CODE ÜBERPRÜFEN →</button>
+
+    <div id="message" class="message" role="status"
+      aria-live="polite"></div>
+
+  </section>
+
+  <div class="footer">
+    KREIDEZEIT · DIE STICKERSUCHE
+  </div>
+
+</main>
+
+<script>
+
+// ========================================
+// HIER KANNST DU DEINEN CODE ÄNDERN
+// ========================================
+
+const richtigerCode = [
+  "K8m",
+  "P4x",
+  "T9q",
+  "R2v",
+  "L7z"
+];
+
+// HIER DEIN LÖSUNGSWORT EINTRAGEN
+const loesungswort = "LÖSUNGSWORT";
+
+// ========================================
+
+const inputs = [
+  document.getElementById("code1"),
+  document.getElementById("code2"),
+  document.getElementById("code3"),
+  document.getElementById("code4"),
+  document.getElementById("code5")
+];
+
+const message = document.getElementById("message");
+
+// Automatisch zum nächsten Feld springen
+inputs.forEach((input, index) => {
+
+  input.addEventListener("input", () => {
+
+    // Leerzeichen entfernen
+    input.value = input.value.replace(/\s/g, "").slice(0, 3);
+
+    message.className = "message";
+    message.textContent = "";
+
+    if (input.value.length === 3 && index < 4) {
+      inputs[index + 1].focus();
+    }
+
+  });
+
+  // Mit Rücktaste ins vorherige Feld
+  input.addEventListener("keydown", (event) => {
+
+    if (
+      event.key === "Backspace" &&
+      input.value.length === 0 &&
+      index > 0
+    ) {
+      inputs[index - 1].focus();
+    }
+
+    if (event.key === "Enter") {
+      checkCode();
+    }
+
+  });
+
+});
+
+// Gesamten Code einfügen und auf fünf Felder verteilen
+inputs[0].addEventListener("paste", (event) => {
+
+  const pasted = event.clipboardData
+    .getData("text")
+    .replace(/\s/g, "");
+
+  if (pasted.length === 15) {
+    event.preventDefault();
+
+    inputs.forEach((input, index) => {
+      input.value = pasted.slice(index * 3, index * 3 + 3);
+    });
+
+    inputs[4].focus();
+  }
+
+});
+
+// Code überprüfen
+function checkCode() {
+
+  const eingegebenerCode = inputs
+    .map(input => input.value)
+    .join("")
+    .replace(/\s/g, "");
+
+  message.className = "message";
+  message.textContent = "";
+
+  if (eingegebenerCode.length !== 15) {
+
+    message.classList.add("error");
+    message.textContent =
+      "⚠️ Noch nicht ganz! Bitte fülle alle fünf Felder aus.";
+
+    return;
+  }
+
+  const korrekterCode = richtigerCode.join("");
+
+  if (eingegebenerCode === korrekterCode) {
+
+    message.classList.add("success");
+
+    message.innerHTML = `
+      🎉 GESCHAFFT! 🎉<br>
+      Du hast den Code geknackt!<br>
+      Dein Lösungswort lautet:
+      <span class="solution">${loesungswort}</span>
+    `;
+
+    confetti();
+
+  } else {
+
+    message.classList.add("error");
+    message.textContent =
+      "❌ Leider falsch! Überprüfe deine Hinweise und achte auf Groß- und Kleinschreibung.";
+
+  }
+
+}
+
+// Konfetti-Animation
+function confetti() {
+
+  const colors = [
+    "#70c83b",
+    "#20b8d1",
+    "#ffffff",
+    "#f5e642",
+    "#ff6b6b"
+  ];
+
+  for (let i = 0; i < 110; i++) {
+
+    const piece = document.createElement("div");
+
+    piece.className = "confetti";
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.backgroundColor =
+      colors[Math.floor(Math.random() * colors.length)];
+
+    piece.style.animationDelay = Math.random() * 1.5 + "s";
+    piece.style.animationDuration =
+      (2.5 + Math.random() * 2) + "s";
+
+    document.body.appendChild(piece);
+
+    setTimeout(() => piece.remove(), 5000);
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
